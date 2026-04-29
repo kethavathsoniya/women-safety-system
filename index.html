@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Women Safety System</title>
+</head>
+
+<body>
+
+<h1>Women Safety System</h1>
+
+<button onclick="sendSOS()">🚨 SOS Alert</button>
+<button onclick="startVoice()">🎤 Voice Command</button>
+<button onclick="findPolice()">🚔 Nearest Police Station</button>
+<button onclick="startTracking()">🛰 Live Tracking</button>
+<button onclick="playAlarm()">🔊 Alarm</button>
+<button onclick="startCamera()">📷 Start Camera</button>
+<button onclick="capturePhoto()">📸 Capture Attacker</button>
+
+<br><br>
+
+<video id="video" width="300" autoplay></video>
+<canvas id="canvas" width="300" style="display:none"></canvas>
+
+<script>
+
+let video = document.getElementById("video")
+
+// SOS ALERT
+function sendSOS(){
+
+if(!navigator.geolocation){
+alert("Geolocation not supported")
+return
+}
+
+navigator.geolocation.getCurrentPosition(function(position){
+
+let latitude = position.coords.latitude
+let longitude = position.coords.longitude
+
+fetch("http://127.0.0.1:5000/sos",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+latitude:latitude,
+longitude:longitude
+})
+})
+
+alert("SOS Alert Sent!")
+
+})
+
+}
+
+// VOICE COMMAND
+function startVoice(){
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+
+if(!SpeechRecognition){
+alert("Voice recognition not supported in this browser")
+return
+}
+
+const recognition = new SpeechRecognition()
+
+recognition.onresult = function(event){
+
+let command = event.results[0][0].transcript.toLowerCase()
+
+console.log("Voice command:",command)
+
+if(command.includes("help") || command.includes("sos")){
+sendSOS()
+}
+
+}
+
+recognition.start()
+
+}
+
+// FIND POLICE
+function findPolice(){
+
+navigator.geolocation.getCurrentPosition(function(position){
+
+let lat = position.coords.latitude
+let lon = position.coords.longitude
+
+let url = `https://www.google.com/maps/search/police+station+near+me/@${lat},${lon},15z`
+
+window.open(url,"_blank")
+
+})
+
+}
+
+// LIVE TRACKING
+function startTracking(){
+
+if(!navigator.geolocation){
+alert("Geolocation not supported")
+return
+}
+
+navigator.geolocation.watchPosition(function(position){
+
+console.log("Live Location:",
+position.coords.latitude,
+position.coords.longitude)
+
+})
+
+alert("Live tracking started")
+
+}
+
+// ALARM SOUND
+function playAlarm(){
+
+let audio = new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg")
+audio.loop = true
+audio.play()
+
+}
+
+// START CAMERA
+function startCamera(){
+
+navigator.mediaDevices.getUserMedia({video:true})
+.then(function(stream){
+
+video.srcObject = stream
+
+})
+
+}
+
+// CAPTURE PHOTO
+function capturePhoto(){
+
+let canvas = document.getElementById("canvas")
+let context = canvas.getContext("2d")
+
+context.drawImage(video,0,0,300,200)
+
+let image = canvas.toDataURL("image/png")
+
+console.log("Captured Image:",image)
+
+alert("Photo Captured!")
+
+}
+
+</script>
+
+</body>
+</html>
